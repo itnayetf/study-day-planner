@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5f1">
+<title>STUDY DAY | 勉強ログ</title>
+<style>
+:root{--bg:#f6f5f1;--paper:#fffefa;--ink:#242722;--muted:#85877f;--line:#e8e6de;--green:#627a63;--green2:#e8eee5;--orange:#d99b68;--shadow:0 8px 30px #28281b0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:34px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.brand{font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--green)}.datebox{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}input[type=date]{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px;color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-bottom:24px}.intro,.summary{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}.intro h1{font-size:clamp(28px,5vw,43px);line-height:1.15;margin:12px 0 10px;letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}.summary{display:flex;flex-direction:column;justify-content:center}.stats{display:flex;align-items:baseline;gap:8px}.big{font-size:42px;font-weight:800;letter-spacing:-.05em}.unit{color:var(--muted);font-size:13px}.bar{height:8px;background:#eeede7;border-radius:99px;overflow:hidden;margin:13px 0 8px}.bar>span{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}.substats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:28px 2px 14px;gap:12px}.toolbar h2{font-size:17px;margin:0}.toolbar small{color:var(--muted)}button{font:inherit;cursor:pointer}.reset{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 12px;border-radius:10px;font-size:12px}
+.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.period{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);min-width:0}.period-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}.period h3{font-size:15px;margin:0 0 4px}.period .time{font-size:11px;color:var(--muted)}.count{font-size:11px;color:var(--green);background:var(--green2);padding:5px 8px;border-radius:99px}
+.slot{border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:9px;background:#fff;cursor:grab}.slot.dragging{opacity:.4;border:1px dashed var(--green)}.period.drop-target{outline:2px dashed var(--green);outline-offset:3px;background:#f7faf5}.slot.done{background:#f2f5ef;border-color:#dce6d8}.slot-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.slot-num{font-size:10px;color:var(--muted);letter-spacing:.08em}.check{width:19px;height:19px;accent-color:var(--green);cursor:pointer}.task{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;padding:8px 0 6px;font-size:13px;color:var(--ink);outline:none}.task:focus{border-bottom-color:var(--green)}.task::placeholder{color:#b7b7af}.slot.done .task{text-decoration:line-through;color:var(--muted)}
+.slot-actions{display:flex;justify-content:space-between;align-items:center;margin-top:5px}.duration{font-size:10px;color:var(--muted)}.timer-btn{border:0;border-radius:8px;background:var(--green2);color:var(--green);padding:6px 9px;font-size:11px;font-weight:700}.timer-btn.running{background:var(--green);color:white}.timer{font-size:11px;color:var(--green);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}.move-select{max-width:85px;border:1px solid var(--line);border-radius:7px;background:#fffefa;color:var(--muted);font-size:10px;padding:5px}
+.footer{margin-top:20px;color:var(--muted);font-size:11px;line-height:1.8;text-align:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.periods{grid-template-columns:1fr}.wrap{padding:22px 14px 50px}.intro,.summary{padding:21px}.period{padding:15px}.top{align-items:flex-start;flex-direction:column}.datebox{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">STUDY DAY / DAILY LOG</div>
+    <div class="datebox"><span>DATE</span><input id="date" type="date" aria-label="日付"></div>
+  </header>
+  <section class="hero">
+    <div class="intro">
+      <div class="eyebrow">ONE DAY, ONE STEP</div>
+      <h1>今日の勉強を、<br>ひとつずつ。</h1>
+      <p>1ターム60分。全12枠を3つの時間帯に分けて管理しよう。<br>やることを書いて、終わったらチェック。</p>
+    </div>
+    <div class="summary">
+      <div class="eyebrow">TODAY'S PROGRESS</div>
+      <div class="stats"><span class="big" id="hours">0</span><span class="unit">/ 12 時間 完了</span></div>
+      <div class="bar"><span id="progress"></span></div>
+      <div class="substats"><span id="completed">0 / 12 ターム</span><span id="percent">0%</span></div>
+    </div>
+  </section>
+  <div class="toolbar"><div><h2>DAILY SCHEDULE</h2><small>各枠 60 MINUTES · 全12ターム</small></div><button class="reset" id="reset">この日の記録をリセット</button></div>
+  <main class="periods" id="periods"></main>
+  <div class="footer">入力内容とチェック状況は、このブラウザに自動保存されます。<br>別の端末・ブラウザとは自動同期されません。</div>
+</div>
+<script>
+const groups=[
+ {name:"MORNING",label:"朝",time:"05:00 — 12:00",slots:[1,2,3,4]},
+ {name:"AFTERNOON",label:"昼",time:"12:00 — 18:00",slots:[5,6,7,8]},
+ {name:"EVENING",label:"夜",time:"18:00 — 23:00",slots:[9,10,11,12]}
+];
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('date').value=today();
+let activeTimer=null, interval=null, remaining=3600;
+const key=()=>`studyday-v1-${$('date').value}`;
+function load(){try{return JSON.parse(localStorage.getItem(key()))||{}}catch(e){return {}}}
+function save(data){localStorage.setItem(key(),JSON.stringify(data));updateSummary()}
+function render(){
+ const data=load(); $('periods').innerHTML='';
+ groups.forEach(g=>{
+  const section=document.createElement('section');section.className='period';section.dataset.group=g.name;
+  section.innerHTML=`<div class="period-head"><div><h3>${g.label} / ${g.name}</h3><div class="time">${g.time}</div></div><span class="count">60 MIN / SLOT</span></div>`;
+  const layout=data.layout||{};
+  const slotOrder=layout[g.name]||g.slots;
+  slotOrder.forEach(n=>{
+   const item=data[n]||{};const slot=document.createElement('div');slot.className='slot'+(item.done?' done':'');slot.dataset.slot=n;slot.draggable=true;
+   slot.innerHTML=`<div class="slot-top"><span class="slot-num">⠿ TERM ${String(n).padStart(2,'0')} · DRAG TO MOVE</span><input class="check" type="checkbox" aria-label="完了" ${item.done?'checked':''}></div>
+   <input class="task" type="text" maxlength="80" placeholder="今日やることを入力…" value="${escapeHtml(item.task||'')}">
+   <div class="slot-actions"><span class="duration">60 MIN</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end"><select class="move-select" aria-label="移動先"><option value="">移動先…</option><option value="MORNING">朝へ</option><option value="AFTERNOON">昼へ</option><option value="EVENING">夜へ</option></select><span class="timer" id="timer-${n}">60:00</span><button class="timer-btn" type="button">START</button></div></div>`;
+   const task=slot.querySelector('.task'),check=slot.querySelector('.check'),btn=slot.querySelector('.timer-btn');
+   task.addEventListener('input',()=>{const d=load();d[n]={...(d[n]||{}),task:task.value};save(d)});
+   check.addEventListener('change',()=>{const d=load();d[n]={...(d[n]||{}),task:task.value,done:check.checked};save(d);slot.classList.toggle('done',check.checked)});
+   btn.addEventListener('click',()=>toggleTimer(n,btn));
+   slot.querySelector('.move-select').addEventListener('change',e=>{if(e.target.value)moveSlot(n,e.target.value)});
+   slot.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(n));e.dataTransfer.effectAllowed='move';slot.classList.add('dragging')});
+   slot.addEventListener('dragend',()=>{slot.classList.remove('dragging');document.querySelectorAll('.period').forEach(x=>x.classList.remove('drop-target'))});
+   section.appendChild(slot);
+  });
+  section.addEventListener('dragover',e=>{e.preventDefault();section.classList.add('drop-target')});
+  section.addEventListener('dragleave',e=>{if(!section.contains(e.relatedTarget))section.classList.remove('drop-target')});
+  section.addEventListener('drop',e=>{e.preventDefault();section.classList.remove('drop-target');const n=Number(e.dataTransfer.getData('text/plain'));if(n)moveSlot(n,g.name)});
+  $('periods').appendChild(section);
+ });
+ updateSummary();
+}
+function moveSlot(n,target){
+ const d=load(),layout=d.layout||{};
+ const lists={
+  MORNING:[...(layout.MORNING||groups[0].slots)],
+  AFTERNOON:[...(layout.AFTERNOON||groups[1].slots)],
+  EVENING:[...(layout.EVENING||groups[2].slots)]
+ };
+ Object.keys(lists).forEach(k=>lists[k]=lists[k].filter(x=>x!==n));
+ if(!lists[target].includes(n))lists[target].push(n);
+ d.layout=lists;save(d);render();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateSummary(){const d=load();const count=Object.values(d).filter(x=>x.done).length;$('hours').textContent=count;$('completed').textContent=`${count} / 12 ターム`;$('percent').textContent=`${Math.round(count/12*100)}%`;$('progress').style.width=`${count/12*100}%`}
+function stopTimer(){if(interval)clearInterval(interval);interval=null;activeTimer=null}
+function toggleTimer(n,btn){
+ if(activeTimer===n){stopTimer();btn.textContent='START';btn.classList.remove('running');return}
+ if(activeTimer!==null){document.querySelectorAll('.timer-btn').forEach(b=>{b.textContent='START';b.classList.remove('running')});stopTimer()}
+ activeTimer=n;remaining=3600;btn.textContent='PAUSE';btn.classList.add('running');
+ const display=$(`timer-${n}`);
+ const tick=()=>{const m=Math.floor(remaining/60),s=remaining%60;display.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;if(remaining<=0){stopTimer();btn.textContent='DONE';btn.classList.remove('running');const box=document.querySelector(`[data-slot="${n}"] .check`);if(box&&!box.checked)box.click();return}remaining--};
+ tick();interval=setInterval(tick,1000);
+}
+$('date').addEventListener('change',()=>{stopTimer();render()});
+$('reset').addEventListener('click',()=>{if(confirm('この日付の12枠の記録をすべて消しますか？')){localStorage.removeItem(key());stopTimer();render()}});
+render();
+</script>
+</body>
+</html>
